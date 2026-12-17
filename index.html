@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Mapa de ruta</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#fff}
+#wrap{width:1000px;border:1px solid #D9E1EC;box-sizing:border-box}
+#head{background:#1B3F8B;color:#fff;padding:7px 16px;border-bottom:3px solid #3BAA35;display:flex;justify-content:space-between;align-items:center}
+#head b{font-family:"Arial Black",Arial;font-size:24px}#head span{font-size:14px;color:#C9D6F0}#head i{font-style:normal;font-weight:bold;font-size:15px}
+#body{display:flex}
+#leg{width:190px;box-sizing:border-box;padding:12px;border-right:1px solid #D9E1EC;font-size:13px;color:#14213D}
+#leg h4{margin:0 0 7px;font-size:12px;letter-spacing:1px;color:#1B3F8B}
+#leg .r{display:flex;align-items:center;margin:7px 0;line-height:16px}
+.sw{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #7A8699;margin-right:8px;flex:none}
+.ln{width:26px;height:5px;border-radius:3px;background:#E11D48;margin-right:8px;flex:none}
+#leg hr{border:0;border-top:1px solid #E6EBF2;margin:10px 0}
+#leg .n{font:bold 30px "Arial Black",Arial;line-height:32px}
+#leg .t{font-size:12px;color:#5A6474}
+#leg .tip{background:#FFF7E6;border-left:4px solid #F59E0B;padding:7px 8px;font-size:12px;line-height:16px}
+#mw{position:relative;width:808px;height:640px}
+#map{position:absolute;inset:0}
+#ov{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;right:6px;width:226px;box-sizing:border-box;background:#fff;border:1px solid #C9D2DF;border-left:5px solid #1B3F8B;border-radius:3px;padding:1px 6px;font-size:12px;line-height:14px;color:#14213D;white-space:nowrap;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.lb b{font-size:12px}.lb small{color:#5A6474;font-size:11px}
+.mk{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.55);color:#fff;font:bold 11px Arial;display:flex;align-items:center;justify-content:center}
+.mk.off{border-color:#F59E0B}
+.city{background:#14213D;color:#fff;font:bold 11px Arial;padding:2px 6px;border-radius:3px;white-space:nowrap}
+#foot{background:#F2F4F7;border-top:2px solid #1B3F8B;padding:6px 16px;font-size:13px;color:#14213D;text-align:center;font-weight:bold}
+</style></head><body><div id="wrap">
+<div id="head"><b id="marca"></b><span id="tit"></span><i id="fecha"></i></div>
+<div id="body"><div id="leg">
+<h4>NUESTRA RUTA</h4><div class="r"><span class="ln"></span>Ruta autorizada</div><hr>
+<h4>TIPO DE ALERTA</h4>
+<div class="r"><span class="sw" style="background:#1B3F8B"></span>Helada</div>
+<div class="r"><span class="sw" style="background:#0E7490"></span>Lluvia fuerte</div>
+<div class="r"><span class="sw" style="background:#7A8699;border-color:#F59E0B"></span>Fuera de nuestra ruta</div><hr>
+<h4>RESUMEN</h4>
+<div class="r"><div><div class="n" id="nh" style="color:#1B3F8B">0</div><div class="t">puntos con helada</div></div></div>
+<div class="r"><div><div class="n" id="nl" style="color:#0E7490">0</div><div class="t">puntos con lluvia</div></div></div><hr>
+<div class="tip">El número del punto va en orden de viaje desde Matarani. El km es aproximado, contado desde Matarani.</div>
+</div><div id="mw"><div id="map"></div><svg id="ov" width="808" height="640"></svg></div></div>
+<div id="foot">Reduce la velocidad en los puntos marcados · No salgas de la ruta autorizada</div></div>
+<script>
+const R=[[-72.099,-17.002],[-72.057,-16.967],[-72.058,-16.928],[-72.024,-16.878],[-72.003,-16.808],[-71.801,-16.535],[-71.75,-16.525],[-71.743,-16.508],[-71.716,-16.497],[-71.714,-16.476],[-71.692,-16.47],[-71.689,-16.452],[-71.699,-16.448],[-71.688,-16.448],[-71.69,-16.418],[-71.648,-16.427],[-71.628,-16.4],[-71.577,-16.382],[-71.577,-16.343],[-71.635,-16.295],[-71.652,-16.296],[-71.681,-16.255],[-71.651,-16.213],[-71.65,-16.174],[-71.633,-16.114],[-71.606,-16.097],[-71.593,-16.072],[-71.525,-16.065],[-71.512,-16.078],[-71.433,-16.071],[-71.413,-16.057],[-71.379,-16.077],[-71.281,-16.028],[-71.289,-16.017],[-71.252,-15.996],[-71.249,-15.975],[-71.205,-15.978],[-71.185,-15.9],[-71.005,-15.767],[-71.054,-15.717],[-71.048,-15.542],[-71.061,-15.514],[-71.081,-15.373],[-71.118,-15.34],[-71.135,-15.305],[-71.188,-15.131],[-71.21,-15.126],[-71.217,-15.062],[-71.242,-15.046],[-71.26,-15.05],[-71.267,-15.03],[-71.306,-15.023],[-71.317,-14.981],[-71.311,-14.939],[-71.343,-14.899],[-71.331,-14.865],[-71.364,-14.84],[-71.365,-14.828],[-71.404,-14.805],[-71.43,-14.809],[-71.436,-14.801],[-71.477,-14.812],[-71.518,-14.806],[-71.533,-14.794],[-71.535,-14.778],[-71.622,-14.653],[-71.64,-14.646],[-71.685,-14.598],[-71.728,-14.579],[-71.747,-14.566],[-71.781,-14.544],[-71.78,-14.495],[-71.802,-14.474],[-71.791,-14.462]];
+const KM_TOTAL=485,W=808,H=640,COL={H:'#1B3F8B',L:'#0E7490'};
+const rad=Math.PI/180,hv=(p,q)=>{const a=Math.sin((q[1]-p[1])*rad/2)**2+Math.cos(p[1]*rad)*Math.cos(q[1]*rad)*Math.sin((q[0]-p[0])*rad/2)**2;return 12742*Math.asin(Math.sqrt(a))};
+const cum=[0];for(let i=1;i<R.length;i++)cum.push(cum[i-1]+hv(R[i-1],R[i]));const esc=KM_TOTAL/cum[cum.length-1];
+// distancia a la ruta y km aproximado (proyección sobre cada tramo)
+function ubica(lon,lat){let best={d:1e9,km:0};const kx=Math.cos(lat*rad);for(let i=1;i<R.length;i++){const ax=(R[i-1][0]-lon)*kx,ay=R[i-1][1]-lat,bx=(R[i][0]-lon)*kx,by=R[i][1]-lat,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));const px=ax+t*dx,py=ay+t*dy,d=Math.sqrt(px*px+py*py)*111.2;if(d<best.d)best={d,km:(cum[i-1]+t*(cum[i]-cum[i-1]))*esc};}return best}
+const q=new URLSearchParams(location.search);document.getElementById('fecha').textContent=q.get('d')||'';document.getElementById('marca').textContent=q.get('m')||'';document.getElementById('tit').textContent=q.get('t')||'Mapa de ruta';
+const seen={},P=[];(q.get('p')||'').split(';').forEach(s=>{const f=s.split(',');if(f.length<4)return;const lat=parseFloat(f[0]),lon=parseFloat(f[1]);if(!isFinite(lat)||!isFinite(lon)||(!lat&&!lon))return;const t=f[2]==='L'?'L':'H',name=f.slice(3).join(',').trim().slice(0,60),k=t+lat.toFixed(2)+lon.toFixed(2)+name.toLowerCase();if(seen[k])return;seen[k]=1;const u=ubica(lon,lat);P.push({lat,lon,t,name,km:u.km,off:u.d>6,d:u.d});});
+P.sort((a,b)=>a.km-b.km);
+document.getElementById('nh').textContent=P.filter(p=>p.t==='H').length;document.getElementById('nl').textContent=P.filter(p=>p.t==='L').length;
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',attributionControl:false,interactive:false,fadeDuration:0});
+const b=new maplibregl.LngLatBounds();R.forEach(p=>b.extend(p));P.forEach(p=>b.extend([p.lon,p.lat]));map.fitBounds(b,{padding:{top:30,bottom:30,left:70,right:262},duration:0});
+[['Matarani',R[0]],['Arequipa',[-71.58,-16.37]],['Imata',[-71.09,-15.84]],['Espinar',[-71.41,-14.80]],['Mina Constancia',R[R.length-1]]].forEach(c=>{const e=document.createElement('div');e.className='city';e.textContent=c[0];new maplibregl.Marker({element:e,anchor:'right',offset:[-12,0]}).setLngLat(c[1]).addTo(map);});
+function etiquetas(){const mw=document.getElementById('mw'),ov=document.getElementById('ov');const n=P.length;if(!n)return;const gap=Math.max(15,Math.min(26,(H-16)/n)),hgt=gap-3;
+ const it=P.map((p,i)=>{const s=map.project([p.lon,p.lat]);return{p,i,x:s.x,y:s.y}}).sort((a,b)=>a.y-b.y);
+ let y=8;it.forEach(o=>{o.ly=Math.max(y,o.y-hgt/2);y=o.ly+gap});let lim=H-8-hgt;for(let k=it.length-1;k>=0;k--){it[k].ly=Math.min(it[k].ly,lim);lim=it[k].ly-gap}
+ let svg='';it.forEach(o=>{const c=COL[o.p.t],lx=W-232,cy=o.ly+hgt/2;svg+='<polyline points="'+o.x.toFixed(1)+','+o.y.toFixed(1)+' '+(lx-26)+','+cy.toFixed(1)+' '+lx+','+cy.toFixed(1)+'" fill="none" stroke="#fff" stroke-width="3.5"/><polyline points="'+o.x.toFixed(1)+','+o.y.toFixed(1)+' '+(lx-26)+','+cy.toFixed(1)+' '+lx+','+cy.toFixed(1)+'" fill="none" stroke="'+c+'" stroke-width="1.4"/>';
+  const d=document.createElement('div');d.className='lb';d.style.top=o.ly+'px';d.style.height=hgt+'px';d.style.lineHeight=(hgt-2)+'px';d.style.borderLeftColor=c;if(hgt<16)d.style.fontSize='10px';
+  const bb=document.createElement('b');bb.textContent=(o.i+1)+' · '+o.p.name+' ';const sm=document.createElement('small');sm.textContent=o.p.off?'· fuera de ruta':'· km '+Math.round(o.p.km);d.appendChild(bb);d.appendChild(sm);mw.appendChild(d);});
+ ov.innerHTML=svg;
+ P.forEach((p,i)=>{const e=document.createElement('div');e.className='mk'+(p.off?' off':'');e.style.background=COL[p.t];e.textContent=i+1;new maplibregl.Marker({element:e}).setLngLat([p.lon,p.lat]).addTo(map);});}
+let hecho=false;function fin(){if(hecho)return;hecho=true;etiquetas();const k=document.createElement('div');k.id='ok';document.body.appendChild(k);}
+map.on('load',()=>{map.addSource('r',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:R}}});
+ map.addLayer({id:'rc',type:'line',source:'r',paint:{'line-color':'#fff','line-width':8},layout:{'line-cap':'round','line-join':'round'}});
+ map.addLayer({id:'rl',type:'line',source:'r',paint:{'line-color':'#E11D48','line-width':4.5},layout:{'line-cap':'round','line-join':'round'}});
+ map.once('idle',fin);setTimeout(fin,9000);});
+</script></body></html>
